@@ -135,6 +135,12 @@ namespace ImmersiveAI.Core.Memory
         /// betrothal ask this of her; a heart that never looked cannot say no questions remain.</summary>
         public bool MisgivingsWeighed { get; set; }
 
+        /// <summary>Campaign day she last laid her promise of marriage before the player herself;
+        /// -1 = she has not, or her heart has since stepped back below readiness. Read only to shape
+        /// her troth hand (<see cref="Courtship.CourtshipHands.TendFor"/>): once her hand is offered
+        /// she knows it, and does not offer it again at every warm word.</summary>
+        public double HandOfferedDay { get; set; } = -1;
+
         /// <summary>Campaign day her house's head blessed the match; -1 = not given. Only asked
         /// for at all when the world requires family consent and she has kin above her.</summary>
         public double FamilyBlessingDay { get; set; } = -1;

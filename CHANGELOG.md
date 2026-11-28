@@ -49,6 +49,7 @@ tiers the section feeds (see `tools/WORKSHOP-UPLOAD.md`):
 - A bandit hideout is no longer written into the road journal as a town you rested in.
 - The brave man's voice among the voices of no people was hidden behind the voice app's own "Max"; it is its own voice now, "Calradian Male Brave".
 - Characters no longer look up the same thing twice in one reply (their own company, the country around, a person); a repeat is answered at once, so replies come faster and cost less. (2026-11-28)
+- A lover no longer ends things over a small quarrel or a dip in regard: leaving is now a grave choice. A woman ready to marry offers her hand deliberately, and once she has offered it she does not offer it again at every warm word. (2026-11-28)
 
 ## v3.7.0 — 2026.10.23
 

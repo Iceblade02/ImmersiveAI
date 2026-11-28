@@ -751,6 +751,8 @@ namespace ImmersiveAI
 
                     var to = stage - 1;
                     memory.CourtshipStage = to;
+                    // A heart stepped back has taken back the hand it offered (see TendFor).
+                    memory.HandOfferedDay = -1;
                     bool brokeTroth = stage == CourtshipStage.Betrothed;
                     if (brokeTroth) memory.BetrothedGameDay = -1;
                     troth.Acted = true; troth.SteppedBack = true; troth.NewStage = to; troth.Word = word;
@@ -801,6 +803,9 @@ namespace ImmersiveAI
                 if (target == CourtshipStage.Betrothed)
                 {
                     troth.Acted = true; troth.LaidBetrothal = true; troth.Word = word;
+                    // Remembered so her hand reads "already offered" from now on (TendFor).
+                    memory.HandOfferedDay = CampaignTime.Now.ToDays;
+                    SaveMemory(npc, memory);
                     if (!troth.ByLetter) NotifyRoadActivity(npc, "lays their promise before you…");
                     return troth.ByLetter
                         ? "The promise is laid in this very letter: when it reaches their hands, it will stand before them — to take, or to let lie, by their own hand. Nothing is settled until they choose, and I do not press."

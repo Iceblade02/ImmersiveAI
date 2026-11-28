@@ -67,5 +67,87 @@ namespace ImmersiveAI.Core.Courtship
 
         public static readonly ToolDefinition TendForHandmaid =
             new ToolDefinition(TendCourtship, TendHead + HandmaidPace + TendTail, TendParameters());
+
+        // ---- THE HAND AT THE ROAD'S END (2026.11.28, from a player's proxy notes) ----
+        // One description for every stage read "I move apart when a wound or a true doubt sets me
+        // back" to a woman already his, so a lover ended the whole bond over any small fall in
+        // regard; and a soul who had already offered her hand offered it again at every warm word.
+        // From readiness on, and for a lover at any stage, the hand is worded for where she stands:
+        // closer is the deliberate act of offering her hand (or the wedding day), apart is a grave
+        // choice and never a passing hurt. The description changes only when her stage does, which
+        // is rare, so the prompt cache is not broken turn by turn.
+
+        private const string EndRails =
+            " What I lay settles nothing — the seal is wholly theirs, and if they let it lie I do not " +
+            "press. No words of ours make a marriage: not vows, not a temple, not a ceremony we tell " +
+            "each other about — until I lay the day by this hand and they seal it by theirs, we are " +
+            "not wed, and I neither say we are nor let the talk drift as though we were.";
+
+        private const string GraveApart =
+            " I move apart only after grave deliberation, when a real wound or a true doubt changes my " +
+            "heart — never for a passing hurt, a sharp word or a small quarrel";
+
+        private const string NeverSpeakOfSteps =
+            " I never speak of steps, stages, or rules: my heart simply knows where it stands.";
+
+        /// <summary>The troth hand worded for where she stands. Below readiness, and for a handmaid
+        /// (her own section owns her pace), it is the one shared description.</summary>
+        public static ToolDefinition TendFor(CourtshipStage stage, bool lover, bool handOffered, bool handmaid = false)
+        {
+            if (handmaid) return TendForHandmaid;
+            if ((stage < CourtshipStage.Ready && !lover) || stage >= CourtshipStage.Wed) return Tend;
+
+            string opening = lover
+                ? "I am theirs already, and they mine, though no vow binds us. "
+                : "My troth is mine to tend. ";
+
+            string closer;
+            string closerWord;
+            if (stage >= CourtshipStage.Betrothed)
+            {
+                closer = "We are promised. I move closer only to lay our wedding day before them, face to " +
+                         "face, when the talk of it is open and welcome between us and the moment fits.";
+                closerWord = "'closer' — laying our wedding day before them";
+            }
+            else if (stage == CourtshipStage.Ready && handOffered)
+            {
+                closer = "My hand has already been offered; they know I would say yes. I move closer only " +
+                         "when I deliberately choose to offer it again, here and now — affection, closeness, " +
+                         "certainty, or their readiness to accept never suffice.";
+                closerWord = "'closer' — knowingly offering my hand once more";
+            }
+            else if (stage == CourtshipStage.Ready)
+            {
+                closer = "My heart is ready: were marriage asked between us, I would say yes. I move closer " +
+                         "only to plainly offer my hand in marriage, when marriage has been openly spoken and " +
+                         "welcomed between us and the moment is truly earned by our talks.";
+                closerWord = "'closer' — plainly offering my hand in marriage";
+            }
+            else
+            {
+                // A lover not yet at readiness: her road toward a hand still walks as it always did.
+                closer = "I move closer only when real talks have truly earned the next depth — one step in " +
+                         "a talk at most, never for one warm word alone, never to test.";
+                closerWord = "'closer' — one step deeper";
+            }
+
+            string apart = GraveApart + (lover
+                ? "; moving apart ends what we have, whole and at once."
+                : "; moving apart is a step back from where my heart now stands.");
+
+            var description = opening + closer + EndRails + apart + NeverSpeakOfSteps;
+            var parameters = new[]
+            {
+                new ToolParameter("move",
+                    "Which way my heart truly moves — one of these two words exactly: " + closerWord +
+                    " — or 'apart', a grave choice made only after deliberation" +
+                    (lover ? ", ending our bond." : "."),
+                    allowedValues: new[] { "closer", "apart" }),
+                new ToolParameter("word",
+                    "One short sentence, in my own voice, of what moved me — kept with the moment.",
+                    required: false),
+            };
+            return new ToolDefinition(TendCourtship, description, parameters);
+        }
     }
 }

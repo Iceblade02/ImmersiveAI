@@ -216,7 +216,12 @@ namespace ImmersiveAI
             {
                 // A handmaid's hand reads her own pace line ("I do not make him wait") in place of
                 // the ordinary "only when real talks have earned it".
-                tools.Add(IsHandmaid(npc) ? Tools.TrothTool.TendForHandmaid : Tools.TrothTool.Tend);
+                // From readiness on (and for a lover at any stage) the hand is worded for where she
+                // stands: offering her hand is a deliberate act, stepping apart a grave one.
+                var road = LoadMemory(npc);
+                tools.Add(Core.Courtship.CourtshipHands.TendFor(road.CourtshipStage,
+                    lover: road.LoverBond == Core.Courtship.LoverBond.Lover,
+                    handOffered: road.HandOfferedDay >= 0, handmaid: IsHandmaid(npc)));
                 // Shaped for this soul, and absent below LOVE — see MisgivingHandFor.
                 var weighing = MisgivingHandFor(npc);
                 if (weighing != null) tools.Add(weighing);

@@ -435,4 +435,89 @@ public class ToolLoopRunnerTests
         Assert.False(RecallTools[0].Silent);
         Assert.True(Heart.Silent);
     }
+
+    // ---- THE REPEAT GUARD (2026.11.28): a lookup asked twice in one reply is answered once ----
+
+    private static readonly ToolDefinition LookupPerson = new("recall_person", "Call a person to mind.",
+        new[] { new ToolParameter("name", "Their name.") }, lookup: true);
+
+    private static readonly ToolDefinition LookupCompany = new("recall_company", "My own warband.", lookup: true);
+
+    private static readonly ToolDefinition[] Lookups = { LookupPerson, LookupCompany };
+
+    [Fact]
+    public async Task ARepeatedLookup_IsAnsweredFromAbove_NotRunAgain_AndTheNextRoundSpeaks()
+    {
+        var client = new ScriptedToolClient();
+        client.Script.Enqueue(new ChatResult("", new[] { new ToolCall("a", "recall_person", "{\"name\":\"Rhagaea\"}") }));
+        // The same question, spelled a little differently.
+        client.Script.Enqueue(new ChatResult("", new[] { new ToolCall("b", "recall_person", "{ \"name\": \"rhagaea \" }") }));
+        client.Script.Enqueue(new ChatResult("She is the empress."));
+
+        int resolved = 0;
+        var text = await ToolLoopRunner.RunAsync(client, Seed(), Lookups, _ =>
+        {
+            resolved++;
+            return Task.FromResult("Rhagaea rules the Southern Empire.");
+        }, maxToolRounds: 5);
+
+        Assert.Equal("She is the empress.", text);
+        Assert.Equal(1, resolved);
+        var repeatAnswer = client.Requests[2].Last(m => m.Role == ChatRole.Tool);
+        Assert.Equal("b", repeatAnswer.ToolCallId);
+        Assert.Equal(ToolLoopRunner.AlreadyRecalled, repeatAnswer.Content);
+        // Nothing new came back, so the third round is the words, even with budget left.
+        Assert.False(client.AllowFlags[2]);
+    }
+
+    [Fact]
+    public async Task AnArgumentlessLookup_RunsOncePerReply()
+    {
+        var client = new ScriptedToolClient();
+        client.Script.Enqueue(new ChatResult("", new[] { new ToolCall("a", "recall_company", "{}") }));
+        client.Script.Enqueue(new ChatResult("", new[] { new ToolCall("b", "recall_company", "") }));
+        client.Script.Enqueue(new ChatResult("Forty men."));
+
+        int resolved = 0;
+        await ToolLoopRunner.RunAsync(client, Seed(), Lookups, _ => { resolved++; return Task.FromResult("40 men."); }, maxToolRounds: 5);
+
+        Assert.Equal(1, resolved);
+    }
+
+    [Fact]
+    public async Task ADifferentQuestion_IsStillLookedUp_AndKeepsTheRoundOpen()
+    {
+        var client = new ScriptedToolClient();
+        client.Script.Enqueue(new ChatResult("", new[] { new ToolCall("a", "recall_person", "{\"name\":\"Rhagaea\"}") }));
+        client.Script.Enqueue(new ChatResult("", new[]
+        {
+            new ToolCall("b", "recall_person", "{\"name\":\"Rhagaea\"}"),
+            new ToolCall("c", "recall_person", "{\"name\":\"Garios\"}"),
+        }));
+        client.Script.Enqueue(new ChatResult("Both rule."));
+
+        var asked = new List<string>();
+        await ToolLoopRunner.RunAsync(client, Seed(), Lookups, call =>
+        {
+            asked.Add(call.Id);
+            return Task.FromResult("known");
+        }, maxToolRounds: 5);
+
+        Assert.Equal(new[] { "a", "c" }, asked);
+        Assert.True(client.AllowFlags[2]);
+    }
+
+    [Fact]
+    public async Task AHandThatIsNotALookup_MayBeReachedAgain()
+    {
+        var client = new ScriptedToolClient();
+        client.Script.Enqueue(new ChatResult("", new[] { RecallCall("a") }));
+        client.Script.Enqueue(new ChatResult("", new[] { RecallCall("b") }));
+        client.Script.Enqueue(new ChatResult("Done."));
+
+        int resolved = 0;
+        await ToolLoopRunner.RunAsync(client, Seed(), RecallTools, _ => { resolved++; return Task.FromResult("ok"); }, maxToolRounds: 5);
+
+        Assert.Equal(2, resolved);
+    }
 }

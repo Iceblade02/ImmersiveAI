@@ -44,9 +44,23 @@ namespace ImmersiveAI.Core.Llm
 
         public bool IsAnswerField => AnswerField != null;
 
+        /// <summary>
+        /// A LOOKUP only reads the world: asked the same thing twice in one reply, it would answer
+        /// the same thing twice. <see cref="ToolLoopRunner"/> resolves a lookup once per set of
+        /// arguments per reply and answers a repeat with <see cref="ToolLoopRunner.AlreadyRecalled"/>
+        /// instead of running it again (2026.11.28, a player's report: cheap models re-called
+        /// recall_company and survey_surroundings round after round). The definitions themselves
+        /// never change mid-turn: the tool list rides FIRST in every request, so rewriting a
+        /// description would break the prompt cache for the whole sheet behind it. Never set this on
+        /// a hand that changes anything or can be refused — repeating one of those after the world
+        /// moved (a doubt settled, then "closer" again) is a real second reach.
+        /// </summary>
+        public bool Lookup { get; }
+
         public ToolDefinition(string name, string description, IReadOnlyList<ToolParameter>? parameters = null,
-            bool silent = false, string? answerField = null)
+            bool silent = false, string? answerField = null, bool lookup = false)
         {
+            Lookup = lookup;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             Description = description ?? string.Empty;
             Parameters = parameters ?? Array.Empty<ToolParameter>();

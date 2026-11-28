@@ -39,7 +39,7 @@ namespace ImmersiveAI.Tools
                 "strong, friend or foe, what they are doing, who is swifter — every village, town and " +
                 "castle and how it fares (burning, besieged, plundered), any spotted brigand den, and my " +
                 "own pace. Always look before speaking of who is near, of a place that burns or is beset, " +
-                "of pursuit, escape, or the speed of the march."),
+                "of pursuit, escape, or the speed of the march.", lookup: true),
 
             new ToolDefinition(WeighBattle,
                 "Weigh a foe against my own company: numbers and kinds on each side, who is too hurt to " +
@@ -49,7 +49,7 @@ namespace ImmersiveAI.Tools
                 new[] { new ToolParameter("name",
                     "Who to weigh: a party or army by name, or a town, castle, village or den. Leave out " +
                     "for the nearest hostile band in sight.",
-                    required: false) }),
+                    required: false) }, lookup: true),
         };
 
         /// <summary>Answers one field-craft call for the asker. Same dispatcher rails as WorldRecall:

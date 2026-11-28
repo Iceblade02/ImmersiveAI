@@ -31,7 +31,7 @@ namespace ImmersiveAI.Tools
             "belongs to its two parents. Always look when that day is spoken of, and tell it truly.",
             new[] { new ToolParameter("birth",
                 "The day — a child's name, a place, 'our first'. Leave out for my youngest.",
-                required: false) });
+                required: false) }, lookup: true);
 
         /// <summary>Answers one recall against what this soul truly lived. The ledger lives on the
         /// game thread's side; the read is marshaled there like every other recall.</summary>

@@ -23,34 +23,34 @@ namespace ImmersiveAI.Probe.ToolCopies
                     new ToolDefinition(RecallPerson,
                         "Look up a person: kin, house, standing, where last seen, and their garb and arms if they " +
                         "stand before me. Look before speaking of anyone I know dimly; never invent. Nothing found — say so.",
-                        new[] { new ToolParameter("name", "The person's name.") }),
+                        new[] { new ToolParameter("name", "The person's name.") }, lookup: true),
         
                     new ToolDefinition(RecallCompany,
                         "Look up my own warband: numbers, kinds of fighters, wounded, prisoners, food, morale, " +
-                        "wages, what we are about. Always look before speaking in numbers of my own men."),
+                        "wages, what we are about. Always look before speaking in numbers of my own men.", lookup: true),
         
                     new ToolDefinition(RecallPlace,
                         "Look up a town, castle or village: who holds it, whose realm, walls and garrison, how it " +
                         "fares. Always look before speaking of its defenses; never invent. Nothing found — say so.",
-                        new[] { new ToolParameter("name", "The place's name.") }),
+                        new[] { new ToolParameter("name", "The place's name.") }, lookup: true),
         
                     new ToolDefinition(RecallClan,
                         "Look up a clan: who leads it, whom it serves, its people and holdings. Never invent.",
-                        new[] { new ToolParameter("name", "The clan's name.") }),
+                        new[] { new ToolParameter("name", "The clan's name.") }, lookup: true),
         
                     new ToolDefinition(RecallRealm,
                         "Look up a realm: who rules it, its great houses, lands and wars. Never invent.",
-                        new[] { new ToolParameter("name", "The realm's name.") }),
+                        new[] { new ToolParameter("name", "The realm's name.") }, lookup: true),
         
                     new ToolDefinition(RecallTroop,
                         "Look up a kind of soldier: seasoning, skill at arms, gear, what training makes of them. " +
                         "Look before judging soldiers or their worth; never invent.",
-                        new[] { new ToolParameter("name", "The soldier kind, e.g. \"Vlandian Recruit\".") }),
+                        new[] { new ToolParameter("name", "The soldier kind, e.g. \"Vlandian Recruit\".") }, lookup: true),
         
                     new ToolDefinition(RecallMarket,
                         "Look up today's prices where I stand. Always look before quoting any price — yesterday's " +
                         "figure is a lie by morning.",
-                        new[] { new ToolParameter("item", "One good — grain, wine, a horse. Leave out to survey the staples.", required: false) }),
+                        new[] { new ToolParameter("item", "One good — grain, wine, a horse. Leave out to survey the staples.", required: false) }, lookup: true),
                 };
     }
 
@@ -65,7 +65,7 @@ namespace ImmersiveAI.Probe.ToolCopies
                         "strong, friend or foe, what they are doing, who is swifter — every village, town and " +
                         "castle and how it fares (burning, besieged, plundered), any spotted brigand den, and my " +
                         "own pace. Always look before speaking of who is near, of a place that burns or is beset, " +
-                        "of pursuit, escape, or the speed of the march."),
+                        "of pursuit, escape, or the speed of the march.", lookup: true),
         
                     new ToolDefinition(WeighBattle,
                         "Weigh a foe against my own company: numbers and kinds on each side, who is too hurt to " +
@@ -75,7 +75,7 @@ namespace ImmersiveAI.Probe.ToolCopies
                         new[] { new ToolParameter("name",
                             "Who to weigh: a party or army by name, or a town, castle, village or den. Leave out " +
                             "for the nearest hostile band in sight.",
-                            required: false) }),
+                            required: false) }, lookup: true),
                 };
     }
 
@@ -97,7 +97,7 @@ namespace ImmersiveAI.Probe.ToolCopies
                             "Leave empty when the question is of my own world's ways. Write 'yes' when it reaches " +
                             "beyond my world — the asker's own world and life, matters no one of my world could " +
                             "know.", required: false)
-                    });
+                    }, lookup: true);
     }
 
     public static class ChronicleTool
@@ -110,7 +110,7 @@ namespace ImmersiveAI.Probe.ToolCopies
                     "never from fog.",
                     new[] { new ToolParameter("battle",
                         "The battle's name, or any word of it — the place, the foe, 'last'. Leave it out for the whole roll.",
-                        required: false) });
+                        required: false) }, lookup: true);
     }
 
     public static class NuptialTool
@@ -123,7 +123,7 @@ namespace ImmersiveAI.Probe.ToolCopies
                     "such a day is spoken of, and tell it truly rather than in a haze.",
                     new[] { new ToolParameter("wedding",
                         "The day — 'ours', a place, a name. Leave out for my own wedding or betrothal.",
-                        required: false) });
+                        required: false) }, lookup: true);
     }
 
     public static class DoorTool
@@ -185,7 +185,7 @@ namespace ImmersiveAI.Probe.ToolCopies
                     "belongs to its two parents. Always look when that day is spoken of, and tell it truly.",
                     new[] { new ToolParameter("birth",
                         "The day — a child's name, a place, 'our first'. Leave out for my youngest.",
-                        required: false) });
+                        required: false) }, lookup: true);
     }
 
 }

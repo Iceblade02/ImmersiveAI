@@ -30,7 +30,7 @@ namespace ImmersiveAI.Tools
             "such a day is spoken of, and tell it truly rather than in a haze.",
             new[] { new ToolParameter("wedding",
                 "The day — 'ours', a place, a name. Leave out for my own wedding or betrothal.",
-                required: false) });
+                required: false) }, lookup: true);
 
         /// <summary>Answers one recall against what this soul truly lived. The ledgers live on the
         /// game thread's side; the read is marshaled there like every other recall.</summary>

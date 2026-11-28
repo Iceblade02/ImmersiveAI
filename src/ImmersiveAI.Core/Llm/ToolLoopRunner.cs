@@ -24,6 +24,11 @@ namespace ImmersiveAI.Core.Llm
         /// so it leans on what it truly holds instead of inventing.</summary>
         public const string NothingSurfaces = "Nothing surfaces — search as you may, that memory will not come just now.";
 
+        /// <summary>What a repeated lookup is answered with (<see cref="ToolDefinition.Lookup"/>):
+        /// the first answer already stands just above, and asking again would bring back the same.</summary>
+        public const string AlreadyRecalled =
+            "I recalled this already, just above, and asking again brings back the same. I use what I know and speak.";
+
         public static async Task<string> RunAsync(
             IChatClient client,
             IReadOnlyList<ChatMessage> messages,
@@ -44,6 +49,9 @@ namespace ImmersiveAI.Core.Llm
             // Silent hands already used this turn: the heart is weighed once per exchange, so on a
             // road that allows it the hand is taken off the table for the rounds that follow.
             var spentSilent = new HashSet<string>(StringComparer.Ordinal);
+            // Lookups already answered this turn, by tool + arguments: a repeat is answered from
+            // here, never run again (see ToolDefinition.Lookup).
+            var lookedUp = new HashSet<string>(StringComparer.Ordinal);
             // Words that came beside a hand whose answer was still to come — a DRAFT. Never fed
             // back (that is what invited the coda), but kept: if every later round is silence,
             // the draft is still truer than nothing (haiku's "..." greeting, 2026.07.13).
@@ -81,8 +89,16 @@ namespace ImmersiveAI.Core.Llm
                 bool onlyRepeats = silentOnly && result.ToolCalls.All(c => spentSilent.Contains(c.Name));
 
                 var answers = new List<string>(result.ToolCalls.Count);
+                bool anythingNew = false;
                 foreach (var call in result.ToolCalls)
                 {
+                    if (IsLookup(tools, call.Name) && !lookedUp.Add(LookupKey(call)))
+                    {
+                        answers.Add(AlreadyRecalled);
+                        continue;
+                    }
+                    if (!IsSilent(tools, call.Name)) anythingNew = true;
+
                     string answer;
                     try { answer = await resolveTool(call).ConfigureAwait(false); }
                     catch { answer = NothingSurfaces; }
@@ -119,7 +135,37 @@ namespace ImmersiveAI.Core.Llm
                 // A round that only reached again for silent hands already used, and said nothing,
                 // has nothing left to reach for: the next round must be words.
                 if (onlyRepeats) forceWords = true;
+                // Likewise a round whose every reach was a lookup already answered: nothing new
+                // came back, so the next round must be words.
+                if (!silentOnly && !anythingNew) forceWords = true;
             }
+        }
+
+        private static bool IsLookup(IReadOnlyList<ToolDefinition> tools, string name)
+        {
+            for (int i = 0; i < tools.Count; i++)
+                if (string.Equals(tools[i].Name, name, StringComparison.Ordinal))
+                    return tools[i].Lookup;
+            return false;
+        }
+
+        /// <summary>The same question however it is spelled: argument names sorted, values trimmed
+        /// and lower-cased, empty ones dropped — so {} and {"name":""} ask the same thing, and
+        /// "Rhagaea" is "rhagaea ". Unreadable JSON falls back to its raw text.</summary>
+        internal static string LookupKey(ToolCall call)
+        {
+            string args;
+            try
+            {
+                var obj = Newtonsoft.Json.Linq.JObject.Parse(call.ArgumentsJson);
+                args = string.Join("|", obj.Properties()
+                    .Select(p => (Name: p.Name, Value: (p.Value?.ToString() ?? "").Trim().ToLowerInvariant()))
+                    .Where(p => p.Value.Length > 0)
+                    .OrderBy(p => p.Name, StringComparer.Ordinal)
+                    .Select(p => p.Name + "=" + p.Value));
+            }
+            catch { args = call.ArgumentsJson.Trim(); }
+            return call.Name + "(" + args + ")";
         }
 
         /// <summary>Resolves the answer fields that came with the final words (the heart's measure,

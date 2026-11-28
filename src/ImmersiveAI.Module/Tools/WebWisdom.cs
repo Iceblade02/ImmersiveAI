@@ -42,7 +42,7 @@ namespace ImmersiveAI.Tools
                     "Leave empty when the question is of my own world's ways. Write 'yes' when it reaches " +
                     "beyond my world — the asker's own world and life, matters no one of my world could " +
                     "know.", required: false)
-            });
+            }, lookup: true);
 
         // What the NPC hears when the search fails or finds nothing — honest silence, mirroring
         // ToolLoopRunner.NothingSurfaces in spirit. (Const name kept from the sages era.)

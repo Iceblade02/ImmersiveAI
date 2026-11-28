@@ -44,34 +44,34 @@ namespace ImmersiveAI.Tools
             new ToolDefinition(RecallPerson,
                 "Look up a person: kin, house, standing, where last seen, and their garb and arms if they " +
                 "stand before me. Look before speaking of anyone I know dimly; never invent. Nothing found — say so.",
-                new[] { new ToolParameter("name", "The person's name.") }),
+                new[] { new ToolParameter("name", "The person's name.") }, lookup: true),
 
             new ToolDefinition(RecallCompany,
                 "Look up my own warband: numbers, kinds of fighters, wounded, prisoners, food, morale, " +
-                "wages, what we are about. Always look before speaking in numbers of my own men."),
+                "wages, what we are about. Always look before speaking in numbers of my own men.", lookup: true),
 
             new ToolDefinition(RecallPlace,
                 "Look up a town, castle or village: who holds it, whose realm, walls and garrison, how it " +
                 "fares. Always look before speaking of its defenses; never invent. Nothing found — say so.",
-                new[] { new ToolParameter("name", "The place's name.") }),
+                new[] { new ToolParameter("name", "The place's name.") }, lookup: true),
 
             new ToolDefinition(RecallClan,
                 "Look up a clan: who leads it, whom it serves, its people and holdings. Never invent.",
-                new[] { new ToolParameter("name", "The clan's name.") }),
+                new[] { new ToolParameter("name", "The clan's name.") }, lookup: true),
 
             new ToolDefinition(RecallRealm,
                 "Look up a realm: who rules it, its great houses, lands and wars. Never invent.",
-                new[] { new ToolParameter("name", "The realm's name.") }),
+                new[] { new ToolParameter("name", "The realm's name.") }, lookup: true),
 
             new ToolDefinition(RecallTroop,
                 "Look up a kind of soldier: seasoning, skill at arms, gear, what training makes of them. " +
                 "Look before judging soldiers or their worth; never invent.",
-                new[] { new ToolParameter("name", "The soldier kind, e.g. \"Vlandian Recruit\".") }),
+                new[] { new ToolParameter("name", "The soldier kind, e.g. \"Vlandian Recruit\".") }, lookup: true),
 
             new ToolDefinition(RecallMarket,
                 "Look up today's prices where I stand. Always look before quoting any price — yesterday's " +
                 "figure is a lie by morning.",
-                new[] { new ToolParameter("item", "One good — grain, wine, a horse. Leave out to survey the staples.", required: false) }),
+                new[] { new ToolParameter("item", "One good — grain, wine, a horse. Leave out to survey the staples.", required: false) }, lookup: true),
         };
 
         /// <summary>

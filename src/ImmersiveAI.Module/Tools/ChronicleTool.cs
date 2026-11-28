@@ -28,7 +28,7 @@ namespace ImmersiveAI.Tools
             "never from fog.",
             new[] { new ToolParameter("battle",
                 "The battle's name, or any word of it — the place, the foe, 'last'. Leave it out for the whole roll.",
-                required: false) });
+                required: false) }, lookup: true);
 
         /// <summary>Answers one recall against the asker's shared battles. The ledger lives on the
         /// game thread's side; reads are marshaled there like every other recall.</summary>
